@@ -1,0 +1,6 @@
+/*    /index.html   200
+[[redirects]]
+  from = "http://*"
+  to = "https://www.glonaturaljuicesandsmoothies.com/:splat"
+  status = 301
+  force = true
