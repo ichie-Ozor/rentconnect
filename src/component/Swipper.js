@@ -67,7 +67,7 @@ function Swipper() {
     //         }
     //     );
     // };
-    console.log(carouselItems, "carousel")
+    // console.log(carouselItems, "carousel")
     return (
         <div className='bg-white w-full h-[50vh] py-2 px-4 flex justify-center items-center'>
             <div className='w-full md:w-[70%] lg:w-[80%] shadow-gray-100 shadow-2xl rounded-[8px] flex justify-center items-center relative'>

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { uploadImageApi, postApi, getApi, deleteItemAPI, updateItemAPI } from '../util/helper';
 
 const DashboardUpload = () => {
-    const [files, setFiles] = useState([]); // File objects
+    const [files, setFiles] = useState([]);
     const [previews, setPreviews] = useState([]); // preview urls
     const [form, setForm] = useState({
         name: '',

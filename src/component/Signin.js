@@ -4,9 +4,11 @@ import open from '../assets/open.svg';
 import { useNavigate } from 'react-router-dom';
 import { toast } from "react-toastify";
 import { postApi } from '../util/helper';
+import { useUser } from '../util/Context';
 
 function Signin() {
     const navigate = useNavigate()
+    const { login } = useUser(); // Get the login function from context
     const [isRegister, setIsRegister] = useState(false);
     const [errors, setErrors] = useState({});
     const [passwordOpen, setPasswordOpen] = useState(false);
@@ -66,12 +68,43 @@ function Signin() {
                 postApi(
                     "/account/signup",
                     formData,
-                    (res) => {
+                    async (res) => {
                         console.log(res.data, "sign up success")
                         toast.success(res.data.message)
                         if (res.status === 200) {
                             setIsLoading(false)
                             localStorage.setItem("myToken", res.data.assessToken);
+                            
+                            // Get user data from response or fetch it
+                            let userData = {};
+                            
+                            if (res.data.user) {
+                                userData = res.data.user;
+                            } else {
+                                // Try to fetch user data from API
+                                try {
+                                    const userResponse = await fetch('http://localhost:8000/auth/user', {
+                                        headers: {
+                                            'Authorization': `Bearer ${res.data.assessToken}`
+                                        }
+                                    });
+
+                                    if (userResponse.ok) {
+                                        userData = await userResponse.json();
+                                    }
+                                } catch (error) {
+                                    console.error('Error fetching user data:', error);
+                                }
+                            }
+
+                            // Add role to userData if it exists directly in response
+                            if (res.data.role && !userData.role) {
+                                userData.role = res.data.role;
+                            }
+
+                            // Login using context BEFORE navigation
+                            login(userData, res.data.assessToken);
+                            
                             navigate('/dashboard');
                         }
                     },
@@ -104,11 +137,14 @@ function Signin() {
                             setIsLoading(false)
                             localStorage.setItem("myToken", res.data.assessToken);
 
-                            // If the response includes user role, navigate to appropriate dashboard
-                            if (res.data.role) {
-                                navigate(`/${res.data.role.toLowerCase()}`);
+                            // Get user data from response or fetch it
+                            let userData = {};
+                            
+                            if (res.data.user) {
+                                // If user data is in response
+                                userData = res.data.user;
                             } else {
-                                // If role is not provided in response, we can make a call to get user info
+                                // Try to fetch user data from API
                                 try {
                                     const userResponse = await fetch('http://localhost:8000/auth/user', {
                                         headers: {
@@ -117,20 +153,24 @@ function Signin() {
                                     });
 
                                     if (userResponse.ok) {
-                                        const userData = await userResponse.json();
-                                        if (userData.role) {
-                                            navigate(`/${userData.role.toLowerCase()}`);
-                                        } else {
-                                            navigate('/dashboard');
-                                        }
-                                    } else {
-                                        navigate('/dashboard');
+                                        userData = await userResponse.json();
                                     }
                                 } catch (error) {
                                     console.error('Error fetching user data:', error);
-                                    navigate('/dashboard');
                                 }
                             }
+
+                            // Add role to userData if it exists directly in response
+                            if (res.data.role && !userData.role) {
+                                userData.role = res.data.role;
+                            }
+
+                            // IMPORTANT: Login using context BEFORE navigation
+                            // This ensures the user data is available in DashboardHeader
+                            login(userData, res.data.assessToken);
+
+                            // Navigate to dashboard
+                            navigate('/dashboard');
                         }
                     },
                     (err) => {

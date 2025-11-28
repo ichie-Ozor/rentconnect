@@ -10,14 +10,15 @@ import ErrorBoundary from './ErrorBoundary';
 import HomeLayout from './HomeLayout';
 import Signin from '../component/Signin';
 import { URL } from '../util/helper';
+import DashboardHeader from '../component/Dashboard/DashboardHeader';
 
 // Lazy-loaded components
 const Home = lazy(() => import('../component/Home'));
 // const Dashboard = lazy(() => import('../component/Dashboard'));
-const Agent = lazy(() => import('../component/Dashboard/Agent'))
-const Landlord = lazy(() => import('../component/Dashboard/Landlord'))
-const Tenant = lazy(() => import('../component/Dashboard/Tenant'))
-const Property = lazy(() => import('../component/Dashboard/Property'))
+// const Agent = lazy(() => import('../component/Dashboard/Agent'))
+// const Landlord = lazy(() => import('../component/Dashboard/Landlord'))
+// const Tenant = lazy(() => import('../component/Dashboard/Tenant'))
+// const Property = lazy(() => import('../component/Dashboard/Property'))
 
 // Function to refresh token
 const refreshAuthToken = async () => {
@@ -59,12 +60,12 @@ const checkAuth = async () => {
     if (!token) {
         return false;
     }
-
+    console.log(token, "token")
     try {
         const response = await fetch(`${URL}/auth/verifyToken`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
-
+        console.log(response, "response", URL)
         // If token is expired, try to refresh it
         if (response.status === 401 || response.status === 403) {
             const refreshed = await refreshAuthToken();
@@ -74,6 +75,7 @@ const checkAuth = async () => {
                 const retryResponse = await fetch(`${URL}/auth/verifyToken`, {
                     headers: { 'Authorization': `Bearer ${newToken}` }
                 });
+                console.log(token, "token", response, "response", retryResponse)
                 return retryResponse.ok;
             }
             return false;
@@ -91,6 +93,7 @@ const protectedLoader = async () => {
         console.log("object router proted loader")
         return redirect('/home');
     }
+    console.log(isAuthenticated, "protected loaded")
     return null;
 };
 
@@ -121,31 +124,15 @@ const router = createBrowserRouter([
         element: <Signin />,
         errorElement: <ErrorBoundary />
     },
+
     {
-        path: 'agent',
-        element: <Agent />,
-        loader: protectedLoader
-    },
-    {
-        path: 'tenant',
-        element: <Tenant />,
-        loader: protectedLoader
-    },
-    {
-        path: 'landlord',
-        element: <Landlord />,
-        loader: protectedLoader
-    },
-    {
-        path: 'property',
-        element: <Property />,
-        loader: protectedLoader
-    },
-    {
-        path: '*',
-        element: <Navigate to='/home' replace />
+        path: '/dashboard',
+        element: <DashboardHeader />,
+        loader: protectedLoader,
+        errorElement: <ErrorBoundary />
     }
 ]);
+
 
 const AppRouters = () => {
     return (

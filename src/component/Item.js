@@ -158,23 +158,23 @@ function Item() {
                 ...we help you solve your housing need...
             </span>
 
-            <div className="grid grid-cols-2 gap-4 w-[60%] justify-self-center h-[600px] border-violet-900 shadow-violet-600 shadow-2xl rounded-[10px] p-4">
+            <div className="grid grid-cols-span-1 sm:grid-cols-2 gap-4 w-full sm:w-[60%] justify-self-center h-[800px] sm:h-[600px] border-violet-900 shadow-violet-600 shadow-2xl rounded-[10px] p-4">
 
                 {/* LANDLORD */}
                 <motion.div
-                    className="bg-[#55453A] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer"
+                    className="bg-[#55453A] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer h-[150px] sm:h-[100%]"
                     whileHover="hover"
                     onClick={() => openRegistration("landlord", "#55453A")}
                 >
                     <motion.img
                         src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958844/pexels-pixabay-276528_yygdyb.jpg"
-                        className="w-fit h-full rounded-[10px] absolute"
+                        className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
                         }}
                     />
                     <motion.span
-                        className="text-white font-bold italic text-[34px] z-40"
+                        className="text-white font-bold italic text-[20px] sm:text-[34px] z-40"
                         variants={{
                             hover: { scale: 1.3, transition: { duration: 0.4 } }
                         }}
@@ -185,19 +185,19 @@ function Item() {
 
                 {/* TENANT */}
                 <motion.div
-                    className="bg-[#A26123] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer"
+                    className="bg-[#A26123] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer h-[150px] sm:h-[100%]"
                     whileHover="hover"
                     onClick={() => openRegistration("tenant", "#A26123")}
                 >
                     <motion.img
                         src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958840/pexels-fotoaibe-1668860_o3icae.jpg"
-                        className="w-fit h-full rounded-[10px] absolute"
+                        className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
                         }}
                     />
                     <motion.span
-                        className="text-white font-bold italic text-[34px] z-40"
+                        className="text-white font-bold italic text-[20px] sm:text-[34px] z-40"
                         variants={{
                             hover: { scale: 1.3, transition: { duration: 0.4 } }
                         }}
@@ -208,19 +208,19 @@ function Item() {
 
                 {/* AGENT */}
                 <motion.div
-                    className="bg-[#7f860e] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer"
+                    className="bg-[#7f860e] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer h-[150px] sm:h-[100%]"
                     whileHover="hover"
                     onClick={() => openRegistration("agent", "#7f860e")}
                 >
                     <motion.img
                         src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958853/pexels-pixabay-259580_wed2gy.jpg"
-                        className="w-fit h-full rounded-[10px] absolute"
+                        className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
                         }}
                     />
                     <motion.span
-                        className="text-white font-bold italic text-[34px] z-40"
+                        className="text-white font-bold italic text-[20px] sm:text-[34px] z-40"
                         variants={{
                             hover: { scale: 1.3, transition: { duration: 0.4 } }
                         }}
@@ -231,19 +231,19 @@ function Item() {
 
                 {/* PROPERTY SELLER */}
                 <motion.div
-                    className="bg-[#B9AA9B] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer"
+                    className="bg-[#B9AA9B] relative p-4 flex justify-center items-center rounded-[10px] overflow-hidden cursor-pointer h-[150px] sm:h-[100%]"
                     whileHover="hover"
                     onClick={() => openRegistration("seller", "#B9AA9B")}
                 >
                     <motion.img
                         src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958846/pexels-fotoaibe-1743227_jt2fhe.jpg"
-                        className="w-fit h-full rounded-[10px] absolute"
+                        className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
                         }}
                     />
                     <motion.span
-                        className="text-white font-bold italic text-[34px] z-40"
+                        className="text-white font-bold italic text-[20px] sm:text-[34px] z-40"
                         variants={{
                             hover: { scale: 1.3, transition: { duration: 0.4 } }
                         }}

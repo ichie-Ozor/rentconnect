@@ -39,11 +39,11 @@ function Front() {
                 className="grid absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
             >
                 <span
-                    className={`text-white font-bold md:font-[700] lg:font-[900] text-[16px] md:text-[20px] sm:text-[26px] lg:text-[80px] z-10 whitespace-nowrap transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}
+                    className={`text-white font-bold md:font-[700] lg:font-[900] text-[24px] sm:text-[26px] lg:text-[80px] z-10 whitespace-nowrap transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}
                 >
                     Rent Konnect
                 </span>
-                <span className='text-white italic font-bold'>...easing your housing problem...</span>
+                <span className='text-white italic font-bold text-[12px] sm:text-[18px] w-[150%]'>...easing your housing problem...</span>
             </div>
             <img src={main} alt="Main" className="h-full w-full object-cover" />
         </div>

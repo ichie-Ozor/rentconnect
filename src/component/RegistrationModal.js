@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { postApi } from "../util/helper";
-import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../util/Context";
 
 export default function RegistrationModal({ role, onClose }) {
     const colors = {
@@ -16,12 +16,25 @@ export default function RegistrationModal({ role, onClose }) {
         name: "",
         phone: "",
         address: "",
-        email: "",
+        // email: "",
         password: "",
     });
 
     const [errors, setErrors] = useState({});
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const { user, login } = useUser();
+
+    useEffect(() => {
+        if (error || success) {
+            const timer = setTimeout(() => {
+                setError('');
+                setSuccess('');
+            }, 3000);
+            return () => clearTimeout(timer);
+        }
+    }, [error, success]);
 
     const navigate = useNavigate();
 
@@ -46,12 +59,6 @@ export default function RegistrationModal({ role, onClose }) {
 
         if (!formData.address.trim()) {
             newErrors.address = "Address is required";
-        }
-
-        if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
-        } else if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
-            newErrors.email = "Email is invalid";
         }
 
         if (!formData.password.trim()) {
@@ -79,20 +86,21 @@ export default function RegistrationModal({ role, onClose }) {
                 "/account/signup",
                 registrationData,
                 (res) => {
-                    console.log(res.data, "Registration success");
-                    toast.success(res.data.message || "Registration successful!");
+                    console.log(res, "Registration success");
                     if (res.status === 200) {
+                        const { user, assessToken, refreshToken } = res.data;
+                        login(user, assessToken);
+                        setSuccess(res.data.message || "Registration successful!");
                         setIsLoading(false);
-                        localStorage.setItem("myToken", res.data.assessToken);
+                        localStorage.setItem("refreshToken", refreshToken);
 
-                        // Navigate to appropriate dashboard based on role
-                        navigate(`/${role.toLowerCase()}`);
-                        onClose(); // Close the modal after successful registration
+                        navigate('/dashboard');
+                        onClose();
                     }
                 },
                 (err) => {
                     console.log(err, "Registration error");
-                    toast.error(err.response?.data?.message || "Registration failed. Please try again.");
+                    setError(err.response?.data?.message || "Registration failed. Please try again.");
                     setIsLoading(false);
                 }
             );
@@ -101,8 +109,27 @@ export default function RegistrationModal({ role, onClose }) {
         }
     };
 
+    if (success) {
+        setTimeout(() => setSuccess(''), 3000);
+    }
+
+    if (error) {
+        setTimeout(() => setError(''), 3000);
+    }
+
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-[9999]">
+            {error && (
+                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                    {error}
+                </div>
+            )}
+            {success && (
+                <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+                    {success}
+                </div>
+            )}
+
             <motion.div
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -126,7 +153,7 @@ export default function RegistrationModal({ role, onClose }) {
                         <p className="text-red-500 text-xs">{errors.name}</p>
                     )}
 
-                    <input
+                    {/* <input
                         type="email"
                         placeholder="Email"
                         name="email"
@@ -136,7 +163,7 @@ export default function RegistrationModal({ role, onClose }) {
                     />
                     {errors.email && (
                         <p className="text-red-500 text-xs">{errors.email}</p>
-                    )}
+                    )} */}
 
                     <input
                         type="text"
