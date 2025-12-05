@@ -85,8 +85,8 @@ function Header() {
                 setOpenModal(false);
                 setFormData({ phone: "", password: "" });
 
-                setTimeout(() => navigate("/dashboard"), 200);
                 setIsLoading(false);
+                navigate("/dashboard");
             },
             (err) => {
                 console.error(err);
@@ -125,7 +125,8 @@ function Header() {
                 navigate("/home");
                 toast.success("Logged out successfully");
             },
-            () => {
+            (err) => {
+                console.error('Logout API error:', err);
                 logout();
                 navigate("/home");
             }
@@ -216,7 +217,7 @@ function Header() {
                     <div className="flex items-center gap-0">   {/* no space between buttons */}
                         <button
                             onClick={() => navigate('/dashboard')}
-                            className={`px-4 py-2 rounded-l-lg font-bold border-r 
+                            className={`px-4 py-2 rounded-l-lg font-bold border-r
                 ${scrolled ? 'text-gray-800 bg-gray-200' : 'text-white bg-white/20'}
             `}
                         >
@@ -225,7 +226,7 @@ function Header() {
 
                         <button
                             onClick={handleLogout}
-                            className={`px-4 py-2 rounded-r-lg font-bold 
+                            className={`px-4 py-2 rounded-r-lg font-bold
                 ${scrolled ? 'text-gray-800 bg-gray-200 hover:bg-gray-300' : 'text-white bg-white/20 hover:bg-white/30'}
             `}
                         >
@@ -235,7 +236,7 @@ function Header() {
                 ) : (
                     <button
                         onClick={() => setOpenModal(true)}
-                        className={`px-4 py-2 rounded-lg font-bold transition-colors 
+                        className={`px-4 py-2 rounded-lg font-bold transition-colors
             ${scrolled ? 'text-gray-800 hover:bg-gray-200' : 'text-white hover:bg-white/20'}
         `}
                     >

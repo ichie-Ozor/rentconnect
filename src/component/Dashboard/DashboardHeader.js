@@ -4,22 +4,19 @@ import { postApi } from '../../util/helper';
 import icon from '../../assets/logo-2.png'
 import { useUser } from '../../util/Context';
 import Landlord from './Landlord';
-import Agent from './Agent';
-import Property from './Property';
 import Tenant from './Tenant';
 // import { motion } from 'framer-motion';
 
 
 const DashboardHeader = () => {
     const [scrolled, setScrolled] = useState(false);
+    const { user, logout } = useUser()
 
-
-    const { user } = useUser()
     console.log(user, "User from login:");
     // Only log user info in development mode or when user changes to prevent infinite logs
     // useEffect(() => {
     //     console.log(user, "User from login:");
-    // }, [user]); 
+    // }, [user]);
 
     const navigate = useNavigate();
 
@@ -31,28 +28,29 @@ const DashboardHeader = () => {
     }, []);
 
     const handleLogout = async () => {
-        postApi(
-            '/auth/logout',
-            {},
-            (resp) => {
-                if (resp.ok) {
-                    localStorage.removeItem('myToken');
-                    localStorage.removeItem('refreshToken');
-                    if (user) user.isAuthenticated = false
-                } else {
-                    localStorage.removeItem('myToken');
-                    localStorage.removeItem('refreshToken');
-                    if (user) user.isAuthenticated = false
+        try {
+            // Try to call the logout API
+            await postApi(
+                '/auth/logout',
+                {},
+                () => {
+                    // API call succeeded, call context logout
+                    logout();
+                    navigate('/home');
+                },
+                (err) => {
+                    console.error('Logout API error:', err);
+                    // Even if API fails, still clear local state
+                    logout();
+                    navigate('/home');
                 }
-                navigate('/home')
-            },
-            (err) => {
-                console.error('Logout error:', err);
-                localStorage.removeItem('myToken');
-                localStorage.removeItem('refreshToken');
-                if (user) user.isAuthenticated = false
-            }
-        )
+            );
+        } catch (error) {
+            console.error('Logout error:', error);
+            // Clear auth state even if API fails
+            logout();
+            navigate('/home');
+        }
     };
 
     return (
@@ -66,7 +64,7 @@ const DashboardHeader = () => {
                         <img src={icon} alt='' className='w-16 sm:w-[100%]' />
                     </div>
                     <div className='font-bold text-[12px] sm:text-2xl '>
-                        Welcome {user?.name}, the{" "}
+                        Welcome {user?.name || user.user.name}, the{" "}
                         {user?.role &&
                             user?.role.charAt(0).toUpperCase() +
                             user?.role.slice(1).toLowerCase()}!
@@ -89,9 +87,9 @@ const DashboardHeader = () => {
             </header>
 
             {user?.role === "landlord" && <Landlord />}
-            {user?.role === "agent" && <Agent />}
+            {/* {user?.role === "agent" && <Agent />} */}
             {user?.role === "tenant" && <Tenant />}
-            {user?.role === "property" && <Property />}
+            {/* {user?.role === "property" && <Property />} */}
 
         </div>
     );

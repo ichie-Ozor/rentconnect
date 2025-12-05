@@ -1,17 +1,24 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { uploadImageApi } from '../../util/helper';
+import { postApi, uploadImageApi, uploadVideoApi } from '../../util/helper';
 import { useUser } from '../../util/Context';
+import Display from './Display';
 
 function Landlord() {
     const { user } = useUser()
     const [image, setImage] = useState(true);
     const [pix, setPix] = useState(null);
+    const [video, setVideo] = useState(null)
     const [loading, setLoading] = useState(false);
     const [openImage, setOpenImage] = useState(false)
+    const [openVideo, setOpenVideo] = useState(false)
+    const [uploadedVideoUrl, setUploadedVideoUrl] = useState([])
     const [uploadedImageUrl, setUploadedImageUrl] = useState([]);
+    const [activeTab, setActiveTab] = useState('upload');
     const fileInputRef = useRef(null);
     const [formData, setFormData] = useState({
+        address: "",
+        owner: "",
         numberOfRooms: '',
         amenities: [],
         rentAmount: '',
@@ -41,13 +48,13 @@ function Landlord() {
             let newUrl = null;
 
             if (response.data.urls && response.data.urls.length > 0) {
-                newUrl = { url: response.data.urls[0], id: response.data.publicId };
+                newUrl = { url: response.data.urls[0], public_id: response.data.publicId };
             } else if (response.data.url) {
-                newUrl = { url: response.data.urls, id: response.data.publicId };
+                newUrl = { url: response.data.urls, public_id: response.data.publicId };
             } else if (response.data.secure_url) {
-                newUrl = { url: response.data.secure_url, id: response.data.publicId };
+                newUrl = { url: response.data.secure_url, public_id: response.data.publicId };
             } else {
-                newUrl = { url: response.data, id: response.data.publicId };
+                newUrl = { url: response.data, public_id: response.data.publicId };
             }
 
             // Append new image to existing array
@@ -83,6 +90,64 @@ function Landlord() {
 
     console.log(uploadedImageUrl, "images")
 
+    const onSubmitVideoHandler = async (e) => {
+        e.preventDefault();
+        console.log(video, "video")
+        if (!video || video.length === 0) {
+            alert("Please select a video file");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("video", video[0]);  // "video" must match backend field name
+
+        setLoading(true);
+
+        // Success callback
+        const successCallback = (response) => {
+            console.log('Video upload successful:', response.data);
+
+            let newUrl = null
+            if (response.data.urls && response.data.urls.length > 0) {
+                newUrl = {
+                    url: response.data.urls[0].url,
+                    public_id: response.data.urls[0].public_id
+                }
+                setLoading(false);
+
+                // Handle successful upload response if needed
+                // e.g., store video URL in state
+            };
+            setUploadedVideoUrl(prev => [...prev, newUrl])
+        }
+        // Error callback
+        const errorCallback = (error) => {
+            console.error('Video upload failed:', error);
+            alert('Video upload failed: ' + (error.response?.data?.message || error.message || 'Unknown error'));
+            setLoading(false);
+        };
+
+        // Empty response callback
+        const emptyCallback = () => {
+            console.log('Video upload returned empty response');
+            setLoading(false);
+        };
+
+        // Call the uploadVideoApi function with proper parameters
+        uploadVideoApi(
+            '/video',
+            formData,
+            successCallback,
+            errorCallback,
+            emptyCallback
+        );
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    console.log(uploadedVideoUrl, "video")
     // Animation variants
     const container = {
         hidden: { opacity: 0 },
@@ -140,6 +205,8 @@ function Landlord() {
         }
 
         const payload = {
+            address: formData.address,
+            owner: user.role === "agent" ? formData.owner : null,
             numberOfRooms: Number(formData.numberOfRooms),
             amenities: formData.amenities,
             rentAmount: Number(formData.rentAmount),
@@ -147,11 +214,23 @@ function Landlord() {
             lawyerFee: formData.lawyerFee ? Number(formData.lawyerFee) : 0,
             agentFee: formData.agentFee ? Number(formData.agentFee) : 0,
             userDetail,
-            uploadedImageUrl
+            uploadedUrl: uploadedImageUrl,
+            uploadedVideoUrl: uploadedVideoUrl
         };
 
         console.log('Submitting:', payload);
-        // 🚀 Send to DB: e.g., fetch('/api/properties', { method: 'POST', body: JSON.stringify(payload) })
+
+        postApi(
+            '/property',
+            payload,
+            (res) => {
+                console.log("details saved successfully", res)
+            },
+            () => {
+                console.log("error")
+            }
+        )
+
         setFormData({
             numberOfRooms: '',
             amenities: [],
@@ -161,55 +240,93 @@ function Landlord() {
             agentFee: '',
         })
         setUploadedImageUrl([])
+        setUploadedVideoUrl([])
     };
 
     return (
         <div className="min-h-screen bg-gray-50 mt-[17vh] px-4 overflow-x-hidden">
             <div className="container mx-auto py-8">
-                <h1 className="text-3xl font-bold text-gray-800 mb-6">Landlord Dashboard</h1>
+                <h1 className="text-3xl font-bold text-gray-800 mb-6">{user?.role &&
+                    user?.role.charAt(0).toUpperCase() +
+                    user?.role.slice(1).toLowerCase()} Dashboard</h1>
                 <div className="bg-white rounded-lg shadow-2xl p-6">
-                    <p className="text-gray-600">Welcome to your landlord dashboard. Here you can manage your rental properties.</p>
+                    <p className="text-gray-600 font-bold">Welcome to your {user.role} dashboard. Here you can manage your rental properties.</p>
                 </div>
             </div>
-            <div className="w-full px-4 flex justify-center sm:justify-start mx-auto sm:ml-20">
-                <div className="bg-white rounded-lg shadow-2xl p-6">
-                    <button
-                        className="rounded shadow hover:shadow-2xl shadow-gray-400 px-2 py-2 mr-3"
-                        onClick={() => setImage(false)}
-                    >
-                        upload video
-                    </button>
-                    <button
-                        className="rounded shadow hover:shadow-2xl shadow-gray-400 px-2 py-2"
-                        onClick={() => setImage(true)}
-                    >
-                        upload image
-                    </button>
-                </div>
+            <div className="flex border-b border-gray-200 mb-6">
+                <button
+                    className={`py-2 px-4 font-medium text-sm ${activeTab === 'upload' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                    onClick={() => setActiveTab('upload')}
+                >
+                    Upload
+                </button>
+                <button
+                    className={`py-2 px-4 font-medium text-sm ${activeTab === 'view' ? 'border-b-2 border-blue-500 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                    onClick={() => setActiveTab('view')}
+                >
+                    View
+                </button>
             </div>
-            {
-                image ? (
+
+            {activeTab === "upload" &&
+                <>
+                    <div className="w-full px-4 flex justify-center sm:justify-start mx-auto sm:ml-20">
+                        <div className="bg-white rounded-lg shadow-2xl p-6">
+                            <button
+                                className="rounded shadow hover:shadow-2xl shadow-gray-400 px-2 py-2 mr-3"
+                                onClick={() => setImage(false)}
+                            >
+                                upload video
+                            </button>
+                            <button
+                                className="rounded shadow hover:shadow-2xl shadow-gray-400 px-2 py-2"
+                                onClick={() => setImage(true)}
+                            >
+                                upload image
+                            </button>
+                        </div>
+                    </div>
                     <div>
                         <div className='w-full shadow-2xl rounded shadow-gray-400 py-8 px-4 mt-8'>
-                            <form onSubmit={onSubmitImageHandler} className=''>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    ref={fileInputRef}
-                                    onChange={(e) => setPix(e.target.files)}
-                                    disabled={loading}
-                                    className="w-full border border-gray-300 p-2 rounded-md mb-4"
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50"
-                                >
-                                    {loading ? 'Uploading...' : 'Enter'}
-                                </button>
-                            </form>
+                            {image ? (
+                                <form onSubmit={onSubmitImageHandler} className=''>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        ref={fileInputRef}
+                                        onChange={(e) => setPix(e.target.files)}
+                                        disabled={loading}
+                                        className="w-full border border-gray-300 p-2 rounded-md mb-4"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={loading}
+                                        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50"
+                                    >
+                                        {loading ? 'Uploading...' : 'Upload Image'}
+                                    </button>
+                                </form>
+                            ) : (
+                                <form onSubmit={onSubmitVideoHandler} className="">
+                                    <input
+                                        type="file"
+                                        accept="video/*"
+                                        ref={fileInputRef}
+                                        onChange={(e) => setVideo(e.target.files)}
+                                        disabled={loading}
+                                        className="w-full border border-gray-300 p-2 rounded-md mb-4"
+                                    />
 
-                            {/* Display uploaded image if available */}
+                                    <button
+                                        type="submit"
+                                        disabled={loading}
+                                        className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50"
+                                    >
+                                        {loading ? 'Uploading...' : 'Upload Video'}
+                                    </button>
+                                </form>
+                            )}
+
                             {uploadedImageUrl.length > 0 && (
                                 <div className="mt-8 grid gap-2 w-full">
                                     <h2
@@ -224,7 +341,6 @@ function Landlord() {
                                                 <div key={`item-${index}`}
                                                     className='shadow-2xl shadow-lime-600'
                                                 >
-                                                    {console.log(item, "inside")}
                                                     <img
                                                         src={item.url}
                                                         alt="Uploaded"
@@ -237,7 +353,35 @@ function Landlord() {
                                     }
                                 </div>
                             )}
+                            {uploadedVideoUrl.length > 0 && (
+                                <div className="mt-8 grid gap-2 w-full">
+                                    <h2
+                                        className="text-xl w-full sm:w-fit py-2 px-4  rounded font-semibold mb-4 cursor-pointer hover:bg-lime-950/50 transition-colors duration-[5000] hover:text-white"
+                                        onClick={() => setOpenVideo(!openVideo)}
+                                    >{openVideo ? "Close Video" : "View Uploaded Video:"}
+                                    </h2>
+                                    {openVideo &&
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                                            {uploadedVideoUrl.map((item, index) => (
+                                                <div
+                                                    key={`item-${index}`}
+                                                    className="shadow-2xl shadow-lime-600"
+                                                >
+                                                    <video
+                                                        src={item.url}
+                                                        controls
+                                                        autoPlay
+                                                        muted
+                                                        loop
+                                                        className="w-full h-64 object-cover rounded-[10px] border"
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    }
 
+                                </div>
+                            )}
                         </div>
 
                         <motion.form
@@ -389,6 +533,39 @@ function Landlord() {
                                         placeholder="Enter agent fee"
                                     />
                                 </motion.div>
+                                <motion.div
+                                    variants={item}
+                                    whileHover={{ y: -3 }}
+                                    transition={{ type: 'spring', stiffness: 400 }}
+                                >
+                                    <label className="block text-gray-700 font-semibold mb-2">Address of Property</label>
+                                    <motion.input
+                                        type="text"
+                                        name="address"
+                                        value={formData.address}
+                                        onChange={handleChange}
+                                        className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-500 outline-none"
+                                        placeholder="Enter address here"
+                                    />
+                                </motion.div>
+
+                                {user.role === "agent" &&
+                                    <motion.div
+                                        variants={item}
+                                        whileHover={{ y: -3 }}
+                                        transition={{ type: 'spring', stiffness: 400 }}
+                                    >
+                                        <label className="block text-gray-700 font-semibold mb-2">Owner</label>
+                                        <motion.input
+                                            type="text"
+                                            name="owner"
+                                            value={formData.owner}
+                                            onChange={handleChange}
+                                            className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-500 outline-none"
+                                            placeholder="Enter name of owner"
+                                        />
+                                    </motion.div>
+                                }
                             </motion.div>
 
                             {/* Submit Button */}
@@ -421,9 +598,11 @@ function Landlord() {
                             )}
                         </motion.form>
                     </div>
-                ) : (
-                    <div>this is video</div>
-                )
+
+                </>
+            }
+            {activeTab === "view" &&
+                <Display />
             }
         </div>
     );

@@ -57,9 +57,47 @@ const uploadImageApi = (
         });
 };
 
-const getApi = (Url, success = (f) => f, error = (f) => f, empty = (f) => f) => {
+const uploadVideoApi = (
+    Url,
+    data = {},
+    success = (f) => f,
+    error = (f) => f,
+    empty = (f) => f,
+    onUploadProgress = null
+) => {
+    const baseUrl = URL + Url;
+
+    axios({
+        method: 'post',
+        url: baseUrl,
+        data: data,
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: onUploadProgress
+    })
+        .then((response) => {
+            if (response) {
+                success(response);
+            } else {
+                console.log('Empty response');
+                empty();
+            }
+        })
+        .catch((err) => {
+            console.log(err, "error from helper");
+            error(err);
+        });
+};
+
+const getApi = (Url, success = (f) => f, error = (f) => f, empty = (f) => f, headers = {}) => {
     const baseUrl = URL + Url
-    axios.get(baseUrl).then((response) => {
+    axios({
+        method: 'get',
+        url: baseUrl,
+        headers: {
+            'Content-Type': 'application/json',
+            ...headers
+        }
+    }).then((response) => {
         if (response) {
             success(response)
         } else {
@@ -106,4 +144,4 @@ const updateItemAPI = (url, data, onSuccess, onError) => {
         })
 }
 
-export { postApi, uploadImageApi, getApi, updateItemAPI, deleteItemAPI, URL }
+export { postApi, uploadImageApi, uploadVideoApi, getApi, updateItemAPI, deleteItemAPI, URL }

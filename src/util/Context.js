@@ -1,6 +1,5 @@
 // import React, { createContext, useState, useContext, useEffect } from 'react';
 
-// // Initial user state
 // const initialState = {
 //     id: null,
 //     name: '',
@@ -17,86 +16,65 @@
 // export const UserProvider = ({ children }) => {
 //     const [user, setUser] = useState(initialState);
 
-//     // Load user from localStorage on initial render
 //     useEffect(() => {
 //         const token = localStorage.getItem('myToken');
-//         if (token) {
-//             // Token is just a string; we need to fetch user info separately
-//             // Since we can't extract user info from the token directly
-//             // We'll set a basic authenticated state and let components fetch user details as needed
-//             // Or we can fetch the user data from an API endpoint
-//             fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/auth/user`, {
-//                 headers: {
-//                     'Authorization': `Bearer ${token}`
-//                 }
-//             })
-//             .then(response => {
-//                 if (response.ok) {
-//                     return response.json();
-//                 }
-//                 throw new Error('Failed to fetch user data');
-//             })
+//         if (!token) return;
+
+//         fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/auth/user`, {
+//             headers: {
+//                 'Authorization': `Bearer ${token}`
+//             }
+//         })
+//             // .then(res => res.ok ? res.json() : Promise.reject("Failed"))
+//             .then(res => console.log(res, "response"))
 //             .then(userData => {
 //                 setUser({
 //                     ...userData,
-//                     token: token,
+//                     token,
 //                     isAuthenticated: true
 //                 });
 //             })
-//             .catch(error => {
-//                 console.error('Failed to load user data from API:', error);
-//                 // Set a minimal user state with just the token to indicate authenticated state
-//                 setUser({
-//                     ...initialState,
-//                     token: token,
+//             .catch(() => {
+//                 // Token exists but user data failed — keep token but no user info
+//                 setUser(prev => ({
+//                     ...prev,
+//                     token,
 //                     isAuthenticated: true
-//                 });
+//                 }));
 //             });
-//         }
 //     }, []);
 
-//     // Login function - saves user details to context and localStorage
+//     // FIXED login
 //     const login = (userData, token) => {
-//         const userWithAuth = {
+//         console.log(userData, "login context")
+//         setUser({
 //             ...userData,
-//             token: token || '',
+//             token: token,
 //             isAuthenticated: true,
-//             isVerified: userData.role || ""
-//         };
+//             isVerified: userData && Object.keys(userData).length > 0 ? true : false
 
-//         setUser(userWithAuth);
+//         });
+
 //         localStorage.setItem('myToken', token);
 //     };
 
-//     // Logout function - clears user details from context and localStorage
 //     const logout = () => {
 //         setUser(initialState);
 //         localStorage.removeItem('myToken');
 //         localStorage.removeItem('refreshToken');
 //     };
 
-//     const value = {
-//         user,
-//         login,
-//         logout
-//     };
-
 //     return (
-//         <UserContext.Provider value={value}>
+//         <UserContext.Provider value={{ user, login, logout }}>
 //             {children}
 //         </UserContext.Provider>
 //     );
 // };
 
-// export const useUser = () => {
-//     const context = useContext(UserContext);
-//     if (!context) {
-//         throw new Error('useUser must be used within a UserProvider');
-//     }
-//     return context;
-// };
-
+// export const useUser = () => useContext(UserContext);
+/////////////////////////////////////////////////////////////////////
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import { getApi } from './helper';
 
 const initialState = {
     id: null,
@@ -112,52 +90,101 @@ const initialState = {
 const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
-    const [user, setUser] = useState(initialState);
+    // Load user from localStorage if available
+    const [user, setUser] = useState(() => {
+        const savedUser = localStorage.getItem("userData");
+        if (!savedUser) return initialState;
+        try {
+            return JSON.parse(savedUser);
+        } catch (error) {
+            console.error('Error parsing user data from localStorage:', error);
+            return initialState;
+        }
+    });
+    console.log(user, "user context")
 
+    // Fetch user info only if token exists but user is not loaded yet
     useEffect(() => {
-        const token = localStorage.getItem('myToken');
-        if (!token) return;
+        const fetchUserData = async () => {
+            const savedUser = localStorage.getItem("userData");
+            if (!savedUser) return;
 
-        fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/auth/user`, {
-            headers: {
-                'Authorization': `Bearer ${token}`
+            try {
+                const userData = JSON.parse(savedUser);
+                if (!userData.token) return;
+
+                // Use getApi helper function to fetch user data with authorization header
+                getApi(
+                    '/auth/user',
+                    (response) => {
+                        const fetchedUserData = response.data;
+                        const updatedUser = {
+                            ...fetchedUserData,
+                            token: userData.token,
+                            isAuthenticated: true,
+                            isVerified: true
+                        };
+                        console.log(updatedUser, "update userrrrrrrrr", fetchedUserData)
+                        setUser(fetchedUserData.user);
+                        localStorage.setItem("userData", JSON.stringify(updatedUser));
+                    },
+                    (error) => {
+                        console.error('Error fetching user data:', error);
+
+                        if (error?.response?.status === 401 || error?.response?.status === 403) {
+                            logout();
+                            return;
+                        }
+
+                        const fallbackUser = {
+                            ...initialState,
+                            token: userData.token,
+                            isAuthenticated: false
+                        };
+                        setUser(fallbackUser);
+                        localStorage.setItem("userData", JSON.stringify(fallbackUser));
+                    },
+
+                    () => {
+                        console.log('Empty response from fetch user data');
+
+                        const fallbackUser = {
+                            ...initialState,
+                            token: userData.token,
+                            isAuthenticated: false
+                        };
+                        setUser(fallbackUser);
+                        localStorage.setItem("userData", JSON.stringify(fallbackUser));
+                    },
+
+                    { 'Authorization': `Bearer ${userData.token}` }
+                );
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+                // Keep existing user data if fetch fails
             }
-        })
-            .then(res => res.ok ? res.json() : Promise.reject("Failed"))
-            .then(userData => {
-                setUser({
-                    ...userData,
-                    token,
-                    isAuthenticated: true
-                });
-            })
-            .catch(() => {
-                // Token exists but user data failed — keep token but no user info
-                setUser(prev => ({
-                    ...prev,
-                    token,
-                    isAuthenticated: true
-                }));
-            });
-    }, []);
+        };
 
-    // FIXED login
+        fetchUserData();
+    }, []); // Only run once on mount
+
+    // FIXED login (stores full data)
     const login = (userData, token) => {
-        console.log(userData, "login context")
-        setUser({
+        const loggedUser = {
             ...userData,
-            token: token,
+            token,
             isAuthenticated: true,
-            isVerified: userData && Object.keys(userData).length > 0 ? true : false
+            isVerified: true
+        };
 
-        });
-
-        localStorage.setItem('myToken', token);
+        setUser(loggedUser);
+        localStorage.setItem("userData", JSON.stringify(loggedUser));
     };
 
     const logout = () => {
         setUser(initialState);
         localStorage.removeItem('myToken');
+        localStorage.removeItem('userData');
         localStorage.removeItem('refreshToken');
     };
 

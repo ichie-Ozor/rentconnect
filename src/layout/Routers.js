@@ -12,13 +12,7 @@ import Signin from '../component/Signin';
 import { URL } from '../util/helper';
 import DashboardHeader from '../component/Dashboard/DashboardHeader';
 
-// Lazy-loaded components
 const Home = lazy(() => import('../component/Home'));
-// const Dashboard = lazy(() => import('../component/Dashboard'));
-// const Agent = lazy(() => import('../component/Dashboard/Agent'))
-// const Landlord = lazy(() => import('../component/Dashboard/Landlord'))
-// const Tenant = lazy(() => import('../component/Dashboard/Tenant'))
-// const Property = lazy(() => import('../component/Dashboard/Property'))
 
 // Function to refresh token
 const refreshAuthToken = async () => {
@@ -56,42 +50,57 @@ const refreshAuthToken = async () => {
 };
 
 const checkAuth = async () => {
-    const token = localStorage.getItem('myToken');
-    if (!token) {
+    // const token = localStorage.getItem('myToken');
+    const userDataString = localStorage.getItem('userData');
+
+    if (!userDataString) {
         return false;
     }
-    console.log(token, "token")
+
     try {
-        const response = await fetch(`${URL}/auth/verifyToken`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        console.log(response, "response", URL)
-        // If token is expired, try to refresh it
-        if (response.status === 401 || response.status === 403) {
-            const refreshed = await refreshAuthToken();
-            if (refreshed) {
-                // Retry the verification with the new token
-                const newToken = localStorage.getItem('myToken');
-                const retryResponse = await fetch(`${URL}/auth/verifyToken`, {
-                    headers: { 'Authorization': `Bearer ${newToken}` }
-                });
-                console.log(token, "token", response, "response", retryResponse)
-                return retryResponse.ok;
-            }
+        const userData = JSON.parse(userDataString);
+        const token = userData.token;
+
+        if (!token) {
             return false;
         }
+        console.log(token, "token")
+        try {
+            const response = await fetch(`${URL}/auth/verifyToken`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            console.log(response, "response", URL)
+            // If token is expired, try to refresh it
+            if (response.status === 401 || response.status === 403) {
+                const refreshed = await refreshAuthToken();
+                if (refreshed) {
+                    // Retry the verification with the new token
+                    const newToken = localStorage.getItem('myToken');
+                    const retryResponse = await fetch(`${URL}/auth/verifyToken`, {
+                        headers: { 'Authorization': `Bearer ${newToken}` }
+                    });
+                    console.log(newToken, "token", response, "response", retryResponse)
+                    return retryResponse.ok;
+                }
+                return false;
+            }
 
-        return response.ok;
-    } catch {
+            return response.ok;
+        } catch {
+            return false;
+        }
+    } catch (error) {
+        console.error('Error parsing user data:', error);
         return false;
     }
 };
 
 const protectedLoader = async () => {
     const isAuthenticated = await checkAuth();
+    console.log(isAuthenticated, "authenticated")
     if (!isAuthenticated) {
         console.log("object router proted loader")
-        return redirect('/home');
+        throw redirect('/home');
     }
     console.log(isAuthenticated, "protected loaded")
     return null;

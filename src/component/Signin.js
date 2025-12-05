@@ -74,10 +74,10 @@ function Signin() {
                         if (res.status === 200) {
                             setIsLoading(false)
                             localStorage.setItem("myToken", res.data.assessToken);
-                            
+
                             // Get user data from response or fetch it
                             let userData = {};
-                            
+
                             if (res.data.user) {
                                 userData = res.data.user;
                             } else {
@@ -104,7 +104,8 @@ function Signin() {
 
                             // Login using context BEFORE navigation
                             login(userData, res.data.assessToken);
-                            
+
+                            setIsLoading(false);
                             navigate('/dashboard');
                         }
                     },
@@ -139,7 +140,7 @@ function Signin() {
 
                             // Get user data from response or fetch it
                             let userData = {};
-                            
+
                             if (res.data.user) {
                                 // If user data is in response
                                 userData = res.data.user;

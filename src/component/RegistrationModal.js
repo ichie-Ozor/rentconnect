@@ -24,7 +24,7 @@ export default function RegistrationModal({ role, onClose }) {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const { user, login } = useUser();
+    const { login } = useUser();
 
     useEffect(() => {
         if (error || success) {
