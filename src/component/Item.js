@@ -167,7 +167,8 @@ function Item() {
                     onClick={() => openRegistration("landlord", "#55453A")}
                 >
                     <motion.img
-                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958844/pexels-pixabay-276528_yygdyb.jpg"
+                        // src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958844/pexels-pixabay-276528_yygdyb.jpg"
+                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1765744256/h_kayj1c.jpg"
                         className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
@@ -190,7 +191,8 @@ function Item() {
                     onClick={() => openRegistration("tenant", "#A26123")}
                 >
                     <motion.img
-                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958840/pexels-fotoaibe-1668860_o3icae.jpg"
+                        // src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958840/pexels-fotoaibe-1668860_o3icae.jpg"
+                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1765744359/image2_t8cxdz.jpg"
                         className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
@@ -213,7 +215,8 @@ function Item() {
                     onClick={() => openRegistration("agent", "#7f860e")}
                 >
                     <motion.img
-                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958853/pexels-pixabay-259580_wed2gy.jpg"
+                        // src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958853/pexels-pixabay-259580_wed2gy.jpg"
+                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1765744791/b_ztmicr.jpg"
                         className="w-full sm:w-fit h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
@@ -236,8 +239,9 @@ function Item() {
                     onClick={() => openRegistration("seller", "#B9AA9B")}
                 >
                     <motion.img
-                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958846/pexels-fotoaibe-1743227_jt2fhe.jpg"
-                        className="w-full sm:w-fit h-full rounded-[10px] absolute"
+                        // src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958846/pexels-fotoaibe-1743227_jt2fhe.jpg"
+                        src="https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993303/pexels-abdullah-esmail-356807-27519356_aywkah.jpg"
+                        className="w-full sm:w-full h-full rounded-[10px] absolute"
                         variants={{
                             hover: { scale: 0.8, x: -120, transition: { duration: 1 } }
                         }}

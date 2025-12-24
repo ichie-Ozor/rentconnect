@@ -1,7 +1,6 @@
 import axios from 'axios'
 
 const URL = "http://localhost:8000"
-// const URL = "https://yinasim-2f383d29788f.herokuapp.com"
 
 const postApi = (Url, data = {}, success = (f) => f, error = (f) => f, empty = (f) => f, headers = {}) => {
     const baseUrl = URL + Url

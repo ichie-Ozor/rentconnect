@@ -66,11 +66,13 @@ function Header() {
     };
 
     const handleLogin = (e) => {
+        console.log("here")
         e.preventDefault();
 
         if (!validate()) return;
 
         setIsLoading(true);
+        console.log(formData, "data to backend")
 
         postApi(
             "/auth/signin",

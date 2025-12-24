@@ -18,6 +18,8 @@ function Landlord() {
     const fileInputRef = useRef(null);
     const [formData, setFormData] = useState({
         address: "",
+        lga: "",
+        state: "",
         owner: "",
         numberOfRooms: '',
         amenities: [],
@@ -206,6 +208,8 @@ function Landlord() {
 
         const payload = {
             address: formData.address,
+            lga: formData.lga,
+            state: formData.state,
             owner: user.role === "agent" ? formData.owner : null,
             numberOfRooms: Number(formData.numberOfRooms),
             amenities: formData.amenities,
@@ -215,7 +219,8 @@ function Landlord() {
             agentFee: formData.agentFee ? Number(formData.agentFee) : 0,
             userDetail,
             uploadedUrl: uploadedImageUrl,
-            uploadedVideoUrl: uploadedVideoUrl
+            uploadedVideoUrl: uploadedVideoUrl,
+            type: uploadedImageUrl.length > 0 ? "image" : "video"
         };
 
         console.log('Submitting:', payload);
@@ -232,6 +237,9 @@ function Landlord() {
         )
 
         setFormData({
+            address: "",
+            lga: "",
+            state: "",
             numberOfRooms: '',
             amenities: [],
             rentAmount: '',
@@ -546,6 +554,36 @@ function Landlord() {
                                         onChange={handleChange}
                                         className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-500 outline-none"
                                         placeholder="Enter address here"
+                                    />
+                                </motion.div>
+                                <motion.div
+                                    variants={item}
+                                    whileHover={{ y: -3 }}
+                                    transition={{ type: 'spring', stiffness: 400 }}
+                                >
+                                    <label className="block text-gray-700 font-semibold mb-2">Local Government Area</label>
+                                    <motion.input
+                                        type="text"
+                                        name="lga"
+                                        value={formData.lga}
+                                        onChange={handleChange}
+                                        className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-500 outline-none"
+                                        placeholder="Enter LGA here"
+                                    />
+                                </motion.div>
+                                <motion.div
+                                    variants={item}
+                                    whileHover={{ y: -3 }}
+                                    transition={{ type: 'spring', stiffness: 400 }}
+                                >
+                                    <label className="block text-gray-700 font-semibold mb-2">state</label>
+                                    <motion.input
+                                        type="text"
+                                        name="state"
+                                        value={formData.state}
+                                        onChange={handleChange}
+                                        className="w-full border rounded-md p-2 focus:ring-2 focus:ring-blue-400 focus:border-blue-500 outline-none"
+                                        placeholder="Enter State here"
                                     />
                                 </motion.div>
 

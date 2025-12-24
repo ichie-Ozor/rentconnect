@@ -93,7 +93,6 @@ export default function RegistrationModal({ role, onClose }) {
                         setSuccess(res.data.message || "Registration successful!");
                         setIsLoading(false);
                         localStorage.setItem("refreshToken", refreshToken);
-
                         navigate('/dashboard');
                         onClose();
                     }

@@ -11,63 +11,66 @@ import 'swiper/css/autoplay';
 const homeImage = [
     {
         id: 1,
-        url: 'https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958860/pexels-pixabay-37347_yxte8c.jpg'
+        url: 'https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993815/pexels-bluerhinomedia-4525178_auaaoj.jpg'
     },
     {
         id: 2,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958853/pexels-pixabay-259580_wed2gy.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993645/pexels-moonselenic-3767442_y0ujyx.jpg"
     },
     {
         id: 3,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958849/pexels-dropshado-2251247_t71uxr.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993721/pexels-olgalioncat-7245366_ctuili.jpg"
     },
     {
         id: 4,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958846/pexels-fotoaibe-1743227_jt2fhe.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993610/pexels-hemi-rahmadani-282190547-13021535_s0jjuj.jpg"
     },
     {
+        id: 3,
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993621/pexels-ilya-shakir-1278798-2440471_fd6yrf.jpg"
+    },
+
+    {
         id: 5,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958845/pexels-fotoaibe-1643383_tgvcus.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993565/pexels-construccion-total-2464540-5579584_y0mcf2.jpg"
     },
     {
         id: 6,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958844/pexels-pixabay-276528_yygdyb.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993475/pexels-athena-2323080_e53qvn.jpg"
     },
     {
         id: 7,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958840/pexels-fotoaibe-1668860_o3icae.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993335/pexels-cardoso-lopes-lopes-2017574706-30237526_krgowa.jpg"
     },
     {
         id: 8,
-        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1762958839/pexels-pixabay-275484_oki6dq.jpg"
+        url: "https://res.cloudinary.com/djh5ctpvn/image/upload/v1765993521/pexels-mahmoud-zakariya-2154822140-34281362_rrvvcd.jpg"
     }
 ]
 function Swipper() {
     const [carouselItems, setCarouselItems] = useState([]);
+    const [loadedImages, setLoadedImages] = useState({});
 
     useEffect(() => {
         setCarouselItems(homeImage);
-    }, [])
+    }, []);
 
-    // const fetchCarouselItems = () => {
-    //     getApi('/product',
-    //         (response) => {
-    //             console.log(response.data.products, "response from carousel")
-    //             const productItems = response.data.products
-    //             const carouselList = productItems.filter((item) => item.category === "carousel");
+    const handleImageLoad = (imageId) => {
+        setLoadedImages(prev => ({
+            ...prev,
+            [imageId]: true
+        }));
+    };
 
-    //             setCarouselItems(carouselList);
-    //         },
-    //         (err) => {
-    //             console.error('Error fetching carousel items:', err);
-    //             alert('Error fetching carousel items');
-    //         },
-    //         () => {
-    //             console.log('Empty response from fetch carousel');
-    //         }
-    //     );
-    // };
-    // console.log(carouselItems, "carousel")
+    const handleImageError = (imageId) => {
+        console.error(`Failed to load image with ID: ${imageId}`);
+        // Optionally set a fallback image or hide the slide if loading fails
+        setLoadedImages(prev => ({
+            ...prev,
+            [imageId]: false
+        }));
+    };
+
     return (
         <div className='bg-white w-full h-[50vh] py-2 px-4 flex justify-center items-center'>
             <div className='w-full md:w-[70%] lg:w-[80%] shadow-gray-100 shadow-2xl rounded-[8px] flex justify-center items-center relative'>
@@ -106,16 +109,45 @@ function Swipper() {
                     }}
                 >
                     {carouselItems.map((image) => (
+                        // <SwiperSlide
+                        //     key={image.id}
+                        //     className='flex justify-center bg-white rounded-[8px] relative'
+                        // >
+                        //     {(!loadedImages[image.id] || loadedImages[image.id] === undefined) && (
+                        //         <div className="inset-0 flex items-center justify-center  rounded-[8px]">
+                        //             <span className="text-gray-500 text-lg font-medium flex items-self-center justify-self-center">Loading...</span>
+                        //         </div>
+                        //     )}
+                        //     <img
+                        //         src={image.url}
+                        //         alt={`Slide ${image.id}`}
+                        //         onLoad={() => handleImageLoad(image.id)}
+                        //         onError={() => handleImageError(image.id)}
+                        //         className={`object-cover w-full h-[45vh] rounded-[8px] ${loadedImages[image.id] === false ? 'hidden' : ''}`}
+                        //     />
+                        // </SwiperSlide>
                         <SwiperSlide
                             key={image.id}
-                            className='flex justify-center bg-white rounded-[8px]'
+                            className="flex justify-center items-center bg-white rounded-[8px] relative"
                         >
-                            < img
+                            {(!loadedImages[image.id] || loadedImages[image.id] === undefined) && (
+                                <div className="inset-0 flex items-center justify-center rounded-[8px]">
+                                    <span className="text-gray-500 text-lg font-medium">
+                                        Loading...
+                                    </span>
+                                </div>
+                            )}
+
+                            <img
                                 src={image.url}
                                 alt={`Slide ${image.id}`}
-                                className="object-cover w-full h-[45vh] rounded-[8px]"
+                                onLoad={() => handleImageLoad(image.id)}
+                                onError={() => handleImageError(image.id)}
+                                className={`object-cover w-full h-[45vh] rounded-[8px] ${loadedImages[image.id] === false ? 'hidden' : ''
+                                    }`}
                             />
                         </SwiperSlide>
+
                     ))}
                 </Swiper>
 
